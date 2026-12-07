@@ -7,4 +7,9 @@ public class Order
     public int OrderRoundId { get; set; }
     public DateTime OrderDate { get; set; }
     public List<OrderLine> Lines { get; set; } = new List<OrderLine>();
+
+    public decimal Total
+    {
+        get { return Lines.Sum(line => line.Quantity * line.UnitPrice); }
+    }
 }
