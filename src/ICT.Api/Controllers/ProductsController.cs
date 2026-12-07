@@ -22,6 +22,35 @@ public class ProductsController : ControllerBase
         return Ok(_productLogic.GetAll());
     }
 
+    [HttpPost]
+    public ActionResult<int> Create(Product product)
+    {
+        try
+        {
+            int productId = _productLogic.Create(product);
+            return Ok(productId);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpPut("{id}")]
+    public ActionResult Update(int id, Product product)
+    {
+        try
+        {
+            product.Id = id;
+            _productLogic.Update(product);
+            return Ok();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
     [HttpPost("{id}/stock")]
     public ActionResult AddStock(int id, [FromBody] int amount)
     {
