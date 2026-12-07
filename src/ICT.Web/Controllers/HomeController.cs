@@ -1,13 +1,15 @@
 using System.Diagnostics;
+using System.Security.Claims;
 using ICT.Model;
 using ICT.Web.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ICT.Web.Controllers;
 
+[Authorize]
 public class HomeController : Controller
 {
-    private const int CurrentMemberId = 1;
     private readonly string _apiUrl;
 
     public HomeController(IConfiguration configuration)
@@ -47,7 +49,7 @@ public class HomeController : Controller
     public async Task<IActionResult> Order(List<int> productIds, List<int> quantities)
     {
         Order order = new Order();
-        order.MemberId = CurrentMemberId;
+        order.MemberId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         for (int i = 0; i < productIds.Count && i < quantities.Count; i++)
         {
             OrderLine line = new OrderLine();
@@ -77,6 +79,7 @@ public class HomeController : Controller
         return RedirectToAction("Index");
     }
 
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
