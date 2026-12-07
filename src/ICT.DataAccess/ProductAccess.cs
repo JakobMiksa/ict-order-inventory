@@ -49,4 +49,29 @@ public class ProductAccess
             return command.ExecuteNonQuery() == 1;
         }
     }
+
+    public int Create(Product product)
+    {
+        using (SqlConnection connection = new SqlConnection(_connectionString))
+        {
+            connection.Open();
+            SqlCommand command = new SqlCommand("INSERT INTO Product (Name, Price, StockQuantity) OUTPUT INSERTED.Id VALUES (@name, @price, 0)", connection);
+            command.Parameters.AddWithValue("name", product.Name);
+            command.Parameters.AddWithValue("price", product.Price);
+            return (int)command.ExecuteScalar();
+        }
+    }
+
+    public bool Update(Product product)
+    {
+        using (SqlConnection connection = new SqlConnection(_connectionString))
+        {
+            connection.Open();
+            SqlCommand command = new SqlCommand("UPDATE Product SET Name = @name, Price = @price WHERE Id = @id", connection);
+            command.Parameters.AddWithValue("name", product.Name);
+            command.Parameters.AddWithValue("price", product.Price);
+            command.Parameters.AddWithValue("id", product.Id);
+            return command.ExecuteNonQuery() == 1;
+        }
+    }
 }

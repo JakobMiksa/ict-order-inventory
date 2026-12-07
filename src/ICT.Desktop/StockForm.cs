@@ -62,4 +62,72 @@ public partial class StockForm : Form
             messageLabel.Text = "Kan ikke få forbindelse til serveren.";
         }
     }
+
+    private void productsGrid_SelectionChanged(object sender, EventArgs e)
+    {
+        Product? product = productsGrid.CurrentRow?.DataBoundItem as Product;
+        if (product != null)
+        {
+            nameTextBox.Text = product.Name;
+            priceUpDown.Value = product.Price;
+        }
+    }
+
+    private async void createButton_Click(object sender, EventArgs e)
+    {
+        Product product = new Product();
+        product.Name = nameTextBox.Text;
+        product.Price = priceUpDown.Value;
+
+        try
+        {
+            HttpResponseMessage response = await _client.PostAsJsonAsync("api/products", product);
+            if (response.IsSuccessStatusCode)
+            {
+                messageLabel.Text = $"{product.Name} er oprettet.";
+                await LoadProducts();
+            }
+            else
+            {
+                messageLabel.Text = await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            messageLabel.Text = "Kan ikke få forbindelse til serveren.";
+        }
+    }
+
+    private async void saveButton_Click(object sender, EventArgs e)
+    {
+        Product? selected = productsGrid.CurrentRow?.DataBoundItem as Product;
+        if (selected == null)
+        {
+            messageLabel.Text = "Vælg en vare.";
+            return;
+        }
+
+        Product product = new Product();
+        product.Id = selected.Id;
+        product.Name = nameTextBox.Text;
+        product.Price = priceUpDown.Value;
+
+        try
+        {
+            HttpResponseMessage response = await _client.PutAsJsonAsync($"api/products/{product.Id}", product);
+            if (response.IsSuccessStatusCode)
+            {
+                messageLabel.Text = $"{product.Name} er gemt.";
+                await LoadProducts();
+            }
+            else
+            {
+                messageLabel.Text = await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            messageLabel.Text = "Kan ikke få forbindelse til serveren.";
+        }
+    }
 }

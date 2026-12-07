@@ -29,4 +29,36 @@ public class ProductLogic
             throw new InvalidOperationException("Varen findes ikke.");
         }
     }
+
+    public int Create(Product product)
+    {
+        Validate(product);
+        product.StockQuantity = 0;
+        product.Id = _productAccess.Create(product);
+        return product.Id;
+    }
+
+    public void Update(Product product)
+    {
+        Validate(product);
+
+        if (!_productAccess.Update(product))
+        {
+            throw new InvalidOperationException("Varen findes ikke.");
+        }
+    }
+
+    private void Validate(Product product)
+    {
+        product.Name = product.Name.Trim();
+        if (product.Name == "")
+        {
+            throw new InvalidOperationException("Skriv et navn.");
+        }
+
+        if (product.Price <= 0)
+        {
+            throw new InvalidOperationException("Prisen skal være over 0 kr.");
+        }
+    }
 }
