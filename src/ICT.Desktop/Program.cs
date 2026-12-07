@@ -6,6 +6,11 @@ static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new StockForm());
+
+        LoginForm loginForm = new LoginForm();
+        if (loginForm.ShowDialog() == DialogResult.OK)
+        {
+            Application.Run(new StockForm());
+        }
     }    
 }
