@@ -28,7 +28,7 @@ partial class LoginForm
         emailLabel.Size = new Size(44, 15);
         emailLabel.TabIndex = 0;
         emailLabel.Text = "E-mail:";
-        emailTextBox.Location = new Point(100, 15);
+        emailTextBox.Location = new Point(115, 15);
         emailTextBox.Name = "emailTextBox";
         emailTextBox.Size = new Size(200, 23);
         emailTextBox.TabIndex = 1;
@@ -38,12 +38,12 @@ partial class LoginForm
         passwordLabel.Size = new Size(76, 15);
         passwordLabel.TabIndex = 2;
         passwordLabel.Text = "Adgangskode:";
-        passwordTextBox.Location = new Point(100, 49);
+        passwordTextBox.Location = new Point(115, 49);
         passwordTextBox.Name = "passwordTextBox";
         passwordTextBox.Size = new Size(200, 23);
         passwordTextBox.TabIndex = 3;
         passwordTextBox.UseSystemPasswordChar = true;
-        loginButton.Location = new Point(100, 84);
+        loginButton.Location = new Point(115, 84);
         loginButton.Name = "loginButton";
         loginButton.Size = new Size(100, 29);
         loginButton.TabIndex = 4;
@@ -58,7 +58,7 @@ partial class LoginForm
         AcceptButton = loginButton;
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(330, 155);
+        ClientSize = new Size(345, 155);
         Controls.Add(messageLabel);
         Controls.Add(loginButton);
         Controls.Add(passwordTextBox);
