@@ -14,11 +14,9 @@ Et bestillingssystem til ICT. Medlemmer bestiller varer på en hjemmeside, og ad
 
 ## Testbrugere
 
-| E-mail | Adgangskode | Rolle |
-|---|---|---|
-| anne@ict.dk | Anne1234 | Medlem |
-| bo@ict.dk | Bo1234 | Medlem |
-| admin@ict.dk | Admin1234 | Administrator |
+- Medlem: anne@ict.dk med adgangskoden Anne1234
+- Medlem: bo@ict.dk med adgangskoden Bo1234
+- Administrator: admin@ict.dk med adgangskoden Admin1234
 
 ## Arbejdsgang
 
