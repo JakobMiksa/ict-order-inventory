@@ -28,9 +28,10 @@ public class OrderAccess
 
                 using (SqlCommand insertOrder = connection.CreateCommand())
                 {
-                    insertOrder.CommandText = "INSERT INTO Orders (MemberId, OrderRoundId) OUTPUT INSERTED.Id VALUES (@memberId, @orderRoundId)";
+                    insertOrder.CommandText = "INSERT INTO Orders (MemberId, OrderRoundId, OrderDate) OUTPUT INSERTED.Id VALUES (@memberId, @orderRoundId, @orderDate)";
                     insertOrder.Parameters.AddWithValue("memberId", order.MemberId);
                     insertOrder.Parameters.AddWithValue("orderRoundId", order.OrderRoundId);
+                    insertOrder.Parameters.AddWithValue("orderDate", order.OrderDate);
                     orderId = (int)insertOrder.ExecuteScalar();
                 }
 

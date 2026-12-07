@@ -17,12 +17,12 @@ public class OrdersController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<int> Create(Order order)
+    public ActionResult<Order> Create(Order order)
     {
         try
         {
-            int orderId = _orderLogic.PlaceOrder(order);
-            return Ok(orderId);
+            _orderLogic.PlaceOrder(order);
+            return Ok(order);
         }
         catch (InvalidOperationException ex)
         {
