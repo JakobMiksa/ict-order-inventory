@@ -16,6 +16,12 @@ public class OrdersController : ControllerBase
         _orderLogic = new OrderLogic(connectionString);
     }
 
+    [HttpGet]
+    public ActionResult<List<Order>> GetForMember(int memberId)
+    {
+        return Ok(_orderLogic.GetForMember(memberId));
+    }
+
     [HttpPost]
     public ActionResult<Order> Create(Order order)
     {

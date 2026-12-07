@@ -33,4 +33,9 @@ public class OrderLogic
         order.Id = _orderAccess.Create(order);
         return order.Id;
     }
+
+    public List<Order> GetForMember(int memberId)
+    {
+        return _orderAccess.GetByMember(memberId);
+    }
 }

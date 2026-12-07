@@ -67,4 +67,45 @@ public class OrderAccess
 
         return orderId;
     }
+
+    public List<Order> GetByMember(int memberId)
+    {
+        List<Order> orders = new List<Order>();
+        Order? order = null;
+
+        using (SqlConnection connection = new SqlConnection(_connectionString))
+        {
+            connection.Open();
+            SqlCommand command = new SqlCommand(
+                "SELECT o.Id, o.OrderDate, p.Name, l.Quantity, l.UnitPrice " +
+                "FROM Orders o JOIN OrderLine l ON l.OrderId = o.Id JOIN Product p ON p.Id = l.ProductId " +
+                "WHERE o.MemberId = @memberId ORDER BY o.Id DESC", connection);
+            command.Parameters.AddWithValue("memberId", memberId);
+
+            using (SqlDataReader reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    int orderId = reader.GetInt32(reader.GetOrdinal("Id"));
+                    if (order == null || order.Id != orderId)
+                    {
+                        order = new Order();
+                        order.Id = orderId;
+                        order.MemberId = memberId;
+                        order.OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate"));
+                        orders.Add(order);
+                    }
+
+                    OrderLine line = new OrderLine();
+                    line.OrderId = orderId;
+                    line.ProductName = reader.GetString(reader.GetOrdinal("Name"));
+                    line.Quantity = reader.GetInt32(reader.GetOrdinal("Quantity"));
+                    line.UnitPrice = reader.GetDecimal(reader.GetOrdinal("UnitPrice"));
+                    order.Lines.Add(line);
+                }
+            }
+        }
+
+        return orders;
+    }
 }

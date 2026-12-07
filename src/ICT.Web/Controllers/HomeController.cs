@@ -79,6 +79,33 @@ public class HomeController : Controller
         return RedirectToAction("Index");
     }
 
+    public async Task<IActionResult> MyOrders()
+    {
+        List<Order> orders = new List<Order>();
+        int memberId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        try
+        {
+            HttpClient client = new HttpClient();
+            HttpResponseMessage response = await client.GetAsync(_apiUrl + "api/orders?memberId=" + memberId);
+
+            if (response.IsSuccessStatusCode)
+            {
+                orders = (await response.Content.ReadFromJsonAsync<List<Order>>())!;
+            }
+            else
+            {
+                ViewBag.Error = "Kunne ikke hente dine bestillinger.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            ViewBag.Error = "Kunne ikke få forbindelse til serveren.";
+        }
+
+        return View(orders);
+    }
+
     [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
