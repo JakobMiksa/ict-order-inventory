@@ -24,6 +24,13 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Varer</a>
                         </li>
                     </ul>
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center">
+                            <span class="me-3">@User.Identity.Name</span>
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Log ud</button>
+                        </form>
+                    }
                 </div>
             </div>
         </nav>
