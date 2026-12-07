@@ -25,7 +25,8 @@ GO
 CREATE TABLE dbo.Orders (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     MemberId INT NOT NULL FOREIGN KEY REFERENCES dbo.Member(Id),
-    OrderRoundId INT NOT NULL FOREIGN KEY REFERENCES dbo.OrderRound(Id)
+    OrderRoundId INT NOT NULL FOREIGN KEY REFERENCES dbo.OrderRound(Id),
+    OrderDate DATETIME2 NOT NULL
 );
 GO
 

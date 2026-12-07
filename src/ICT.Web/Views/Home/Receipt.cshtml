@@ -1,10 +1,11 @@
-@model int
+@model ICT.Model.Order
 @{
     ViewData["Title"] = "Tak for din bestilling";
 }
 
 <h1>Tak for din bestilling</h1>
 
-<p>Dit ordrenummer er <strong>@Model</strong>.</p>
+<p>Dit ordrenummer er <strong>@Model.Id</strong>.</p>
+<p>Bestilt den @Model.OrderDate.ToString("dd-MM-yyyy") kl. @Model.OrderDate.ToString("HH:mm").</p>
 
 <a asp-action="Index">Tilbage til varerne</a>

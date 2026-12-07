@@ -63,8 +63,8 @@ public class HomeController : Controller
 
             if (response.IsSuccessStatusCode)
             {
-                int orderId = await response.Content.ReadFromJsonAsync<int>();
-                return View("Receipt", orderId);
+                Order createdOrder = (await response.Content.ReadFromJsonAsync<Order>())!;
+                return View("Receipt", createdOrder);
             }
 
             TempData["Error"] = await response.Content.ReadAsStringAsync();

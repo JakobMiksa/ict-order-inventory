@@ -29,6 +29,8 @@ public class OrderLogic
         }
 
         order.OrderRoundId = openRound.Id;
-        return _orderAccess.Create(order);
+        order.OrderDate = DateTime.Now;
+        order.Id = _orderAccess.Create(order);
+        return order.Id;
     }
 }
