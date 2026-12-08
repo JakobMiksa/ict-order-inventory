@@ -18,7 +18,7 @@ public class OrderAccess
         int orderId;
 
         TransactionOptions options = new TransactionOptions();
-        options.IsolationLevel = IsolationLevel.ReadCommitted;
+        options.IsolationLevel = IsolationLevel.ReadUncommitted;
 
         using (TransactionScope scope = new TransactionScope(TransactionScopeOption.Required, options))
         {
@@ -56,7 +56,7 @@ public class OrderAccess
                         updateStock.Parameters.AddWithValue("quantity", line.Quantity);
                         if (updateStock.ExecuteNonQuery() == 0)
                         {
-                            throw new InvalidOperationException("Desværre, en af varerne er udsolgt, så bestillingen blev ikke gennemført.");
+                            return 0;
                         }
                     }
                 }
