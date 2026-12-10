@@ -38,6 +38,26 @@ public class ProductAccess
         return products;
     }
 
+    public int? GetStockQuantity(int productId)
+    {
+        using (SqlConnection connection = new SqlConnection(_connectionString))
+        {
+            connection.Open();
+            SqlCommand command = new SqlCommand("SELECT StockQuantity FROM Product WHERE Id = @productId", connection);
+            command.Parameters.AddWithValue("productId", productId);
+
+            using (SqlDataReader reader = command.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    return reader.GetInt32(reader.GetOrdinal("StockQuantity"));
+                }
+            }
+        }
+
+        return null;
+    }
+
     public bool AddStock(int productId, int amount)
     {
         using (SqlConnection connection = new SqlConnection(_connectionString))
