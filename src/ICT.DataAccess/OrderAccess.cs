@@ -79,6 +79,43 @@ public class OrderAccess
         return orderId;
     }
 
+    public bool Cancel(int orderId, int memberId, int orderRoundId)
+    {
+        TransactionOptions options = new TransactionOptions();
+        options.IsolationLevel = IsolationLevel.ReadUncommitted;
+
+        using (TransactionScope scope = new TransactionScope(TransactionScopeOption.Required, options))
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand cancelOrder = connection.CreateCommand())
+                {
+                    cancelOrder.CommandText = "UPDATE Orders SET Status = 'Fortrudt' WHERE Id = @orderId AND MemberId = @memberId AND OrderRoundId = @orderRoundId AND Status = 'Bestilt'";
+                    cancelOrder.Parameters.AddWithValue("orderId", orderId);
+                    cancelOrder.Parameters.AddWithValue("memberId", memberId);
+                    cancelOrder.Parameters.AddWithValue("orderRoundId", orderRoundId);
+                    if (cancelOrder.ExecuteNonQuery() == 0)
+                    {
+                        return false;
+                    }
+                }
+
+                using (SqlCommand returnStock = connection.CreateCommand())
+                {
+                    returnStock.CommandText = "UPDATE Product SET StockQuantity = Product.StockQuantity + l.Quantity FROM Product JOIN OrderLine l ON l.ProductId = Product.Id WHERE l.OrderId = @orderId";
+                    returnStock.Parameters.AddWithValue("orderId", orderId);
+                    returnStock.ExecuteNonQuery();
+                }
+            }
+
+            scope.Complete();
+        }
+
+        return true;
+    }
+
     public List<Order> GetByMember(int memberId)
     {
         List<Order> orders = new List<Order>();
