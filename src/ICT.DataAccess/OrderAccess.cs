@@ -30,7 +30,7 @@ public class OrderAccess
 
                     using (SqlCommand insertOrder = connection.CreateCommand())
                     {
-                        insertOrder.CommandText = "INSERT INTO Orders (MemberId, OrderRoundId, OrderDate) OUTPUT INSERTED.Id VALUES (@memberId, @orderRoundId, @orderDate)";
+                        insertOrder.CommandText = "INSERT INTO Orders (MemberId, OrderRoundId, OrderDate, Status) OUTPUT INSERTED.Id VALUES (@memberId, @orderRoundId, @orderDate, 'Bestilt')";
                         insertOrder.Parameters.AddWithValue("memberId", order.MemberId);
                         insertOrder.Parameters.AddWithValue("orderRoundId", order.OrderRoundId);
                         insertOrder.Parameters.AddWithValue("orderDate", order.OrderDate);
@@ -88,7 +88,7 @@ public class OrderAccess
         {
             connection.Open();
             SqlCommand command = new SqlCommand(
-                "SELECT o.Id, o.OrderDate, p.Name, l.Quantity, l.UnitPrice " +
+                "SELECT o.Id, o.OrderDate, o.Status, p.Name, l.Quantity, l.UnitPrice " +
                 "FROM Orders o JOIN OrderLine l ON l.OrderId = o.Id JOIN Product p ON p.Id = l.ProductId " +
                 "WHERE o.MemberId = @memberId ORDER BY o.Id DESC", connection);
             command.Parameters.AddWithValue("memberId", memberId);
@@ -104,6 +104,7 @@ public class OrderAccess
                         order.Id = orderId;
                         order.MemberId = memberId;
                         order.OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate"));
+                        order.Status = reader.GetString(reader.GetOrdinal("Status"));
                         orders.Add(order);
                     }
 
