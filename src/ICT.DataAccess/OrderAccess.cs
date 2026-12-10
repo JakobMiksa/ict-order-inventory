@@ -30,7 +30,7 @@ public class OrderAccess
 
                     using (SqlCommand insertOrder = connection.CreateCommand())
                     {
-                        insertOrder.CommandText = "INSERT INTO Orders (MemberId, OrderRoundId, OrderDate) OUTPUT INSERTED.Id VALUES (@memberId, @orderRoundId, @orderDate)";
+                        insertOrder.CommandText = "INSERT INTO Orders (MemberId, OrderRoundId, OrderDate, Status) OUTPUT INSERTED.Id VALUES (@memberId, @orderRoundId, @orderDate, 'Bestilt')";
                         insertOrder.Parameters.AddWithValue("memberId", order.MemberId);
                         insertOrder.Parameters.AddWithValue("orderRoundId", order.OrderRoundId);
                         insertOrder.Parameters.AddWithValue("orderDate", order.OrderDate);
@@ -79,6 +79,43 @@ public class OrderAccess
         return orderId;
     }
 
+    public bool Cancel(int orderId, int memberId, int orderRoundId)
+    {
+        TransactionOptions options = new TransactionOptions();
+        options.IsolationLevel = IsolationLevel.ReadUncommitted;
+
+        using (TransactionScope scope = new TransactionScope(TransactionScopeOption.Required, options))
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand cancelOrder = connection.CreateCommand())
+                {
+                    cancelOrder.CommandText = "UPDATE Orders SET Status = 'Fortrudt' WHERE Id = @orderId AND MemberId = @memberId AND OrderRoundId = @orderRoundId AND Status = 'Bestilt'";
+                    cancelOrder.Parameters.AddWithValue("orderId", orderId);
+                    cancelOrder.Parameters.AddWithValue("memberId", memberId);
+                    cancelOrder.Parameters.AddWithValue("orderRoundId", orderRoundId);
+                    if (cancelOrder.ExecuteNonQuery() == 0)
+                    {
+                        return false;
+                    }
+                }
+
+                using (SqlCommand returnStock = connection.CreateCommand())
+                {
+                    returnStock.CommandText = "UPDATE Product SET StockQuantity = Product.StockQuantity + l.Quantity FROM Product JOIN OrderLine l ON l.ProductId = Product.Id WHERE l.OrderId = @orderId";
+                    returnStock.Parameters.AddWithValue("orderId", orderId);
+                    returnStock.ExecuteNonQuery();
+                }
+            }
+
+            scope.Complete();
+        }
+
+        return true;
+    }
+
     public List<Order> GetByMember(int memberId)
     {
         List<Order> orders = new List<Order>();
@@ -88,7 +125,7 @@ public class OrderAccess
         {
             connection.Open();
             SqlCommand command = new SqlCommand(
-                "SELECT o.Id, o.OrderDate, p.Name, l.Quantity, l.UnitPrice " +
+                "SELECT o.Id, o.OrderDate, o.Status, p.Name, l.Quantity, l.UnitPrice " +
                 "FROM Orders o JOIN OrderLine l ON l.OrderId = o.Id JOIN Product p ON p.Id = l.ProductId " +
                 "WHERE o.MemberId = @memberId ORDER BY o.Id DESC", connection);
             command.Parameters.AddWithValue("memberId", memberId);
@@ -104,6 +141,7 @@ public class OrderAccess
                         order.Id = orderId;
                         order.MemberId = memberId;
                         order.OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate"));
+                        order.Status = reader.GetString(reader.GetOrdinal("Status"));
                         orders.Add(order);
                     }
 

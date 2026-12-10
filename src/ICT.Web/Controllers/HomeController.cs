@@ -83,6 +83,8 @@ public class HomeController : Controller
     {
         List<Order> orders = new List<Order>();
         int memberId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        ViewBag.Message = TempData["Message"];
+        ViewBag.Error = TempData["Error"];
 
         try
         {
@@ -104,6 +106,34 @@ public class HomeController : Controller
         }
 
         return View(orders);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int orderId)
+    {
+        int memberId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        try
+        {
+            HttpClient client = new HttpClient();
+            HttpResponseMessage response = await client.PostAsJsonAsync(_apiUrl + "api/orders/" + orderId + "/cancel", memberId);
+
+            if (response.IsSuccessStatusCode)
+            {
+                TempData["Message"] = "Ordre " + orderId + " er fortrudt, og varerne er lagt tilbage.";
+            }
+            else
+            {
+                TempData["Error"] = await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            TempData["Error"] = "Kunne ikke få forbindelse til serveren.";
+        }
+
+        return RedirectToAction("MyOrders");
     }
 
     [AllowAnonymous]

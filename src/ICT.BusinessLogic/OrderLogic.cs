@@ -63,6 +63,20 @@ public class OrderLogic
         throw new InvalidOperationException("Der er mange bestillinger lige nu. Prøv igen om lidt.");
     }
 
+    public void Cancel(int orderId, int memberId)
+    {
+        OrderRound? openRound = _orderRoundAccess.GetOpen();
+        if (openRound == null)
+        {
+            throw new InvalidOperationException("Runden er lukket, så bestillingen kan ikke fortrydes.");
+        }
+
+        if (!_orderAccess.Cancel(orderId, memberId, openRound.Id))
+        {
+            throw new InvalidOperationException("Bestillingen kan ikke fortrydes. Den er allerede fortrudt, eller runden er lukket.");
+        }
+    }
+
     public List<Order> GetForMember(int memberId)
     {
         return _orderAccess.GetByMember(memberId);

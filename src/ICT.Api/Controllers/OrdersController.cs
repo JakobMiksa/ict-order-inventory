@@ -35,4 +35,18 @@ public class OrdersController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
+
+    [HttpPost("{id}/cancel")]
+    public ActionResult Cancel(int id, [FromBody] int memberId)
+    {
+        try
+        {
+            _orderLogic.Cancel(id, memberId);
+            return Ok();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 }
