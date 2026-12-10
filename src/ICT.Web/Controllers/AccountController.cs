@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using ICT.Model;
+using ICT.Web.ServiceAccess;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -8,11 +9,11 @@ namespace ICT.Web.Controllers;
 
 public class AccountController : Controller
 {
-    private readonly string _apiUrl;
+    private readonly MemberService _memberService;
 
     public AccountController(IConfiguration configuration)
     {
-        _apiUrl = configuration["ApiUrl"]!;
+        _memberService = new MemberService(configuration);
     }
 
     public IActionResult Login()
@@ -30,27 +31,24 @@ public class AccountController : Controller
 
         try
         {
-            HttpClient client = new HttpClient();
-            HttpResponseMessage response = await client.PostAsJsonAsync(_apiUrl + "api/members/login", login);
-
-            if (response.IsSuccessStatusCode)
+            Member? member = await _memberService.Login(login);
+            if (member == null)
             {
-                Member member = (await response.Content.ReadFromJsonAsync<Member>())!;
-
-                List<Claim> claims = new List<Claim>();
-                claims.Add(new Claim(ClaimTypes.NameIdentifier, member.Id.ToString()));
-                claims.Add(new Claim(ClaimTypes.Name, member.Name));
-                ClaimsIdentity identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
-                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-                return RedirectToAction("Index", "Home");
+                ViewBag.Error = "Forkert e-mail eller adgangskode.";
+                return View();
             }
 
-            ViewBag.Error = await response.Content.ReadAsStringAsync();
+            List<Claim> claims = new List<Claim>();
+            claims.Add(new Claim(ClaimTypes.NameIdentifier, member.Id.ToString()));
+            claims.Add(new Claim(ClaimTypes.Name, member.Name));
+            ClaimsIdentity identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+            return RedirectToAction("Index", "Home");
         }
-        catch (HttpRequestException)
+        catch (InvalidOperationException ex)
         {
-            ViewBag.Error = "Kunne ikke få forbindelse til serveren.";
+            ViewBag.Error = ex.Message;
         }
 
         return View();
