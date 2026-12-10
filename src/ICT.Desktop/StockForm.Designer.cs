@@ -25,6 +25,7 @@ partial class StockForm
         amountLabel = new Label();
         amountUpDown = new NumericUpDown();
         addStockButton = new Button();
+        roundsButton = new Button();
         messageLabel = new Label();
         ((System.ComponentModel.ISupportInitialize)productsGrid).BeginInit();
         ((System.ComponentModel.ISupportInitialize)priceUpDown).BeginInit();
@@ -98,6 +99,13 @@ partial class StockForm
         addStockButton.Text = "Læg på lager";
         addStockButton.UseVisualStyleBackColor = true;
         addStockButton.Click += addStockButton_Click;
+        roundsButton.Location = new Point(352, 312);
+        roundsButton.Name = "roundsButton";
+        roundsButton.Size = new Size(120, 29);
+        roundsButton.TabIndex = 11;
+        roundsButton.Text = "Runder";
+        roundsButton.UseVisualStyleBackColor = true;
+        roundsButton.Click += roundsButton_Click;
         messageLabel.AutoSize = true;
         messageLabel.Location = new Point(12, 404);
         messageLabel.Name = "messageLabel";
@@ -107,6 +115,7 @@ partial class StockForm
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(484, 433);
         Controls.Add(messageLabel);
+        Controls.Add(roundsButton);
         Controls.Add(addStockButton);
         Controls.Add(amountUpDown);
         Controls.Add(amountLabel);
@@ -137,5 +146,6 @@ partial class StockForm
     private Label amountLabel;
     private NumericUpDown amountUpDown;
     private Button addStockButton;
+    private Button roundsButton;
     private Label messageLabel;
 }

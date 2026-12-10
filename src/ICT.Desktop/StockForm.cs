@@ -130,4 +130,10 @@ public partial class StockForm : Form
             messageLabel.Text = "Kan ikke få forbindelse til serveren.";
         }
     }
+
+    private void roundsButton_Click(object sender, EventArgs e)
+    {
+        RoundForm roundForm = new RoundForm();
+        roundForm.ShowDialog();
+    }
 }
