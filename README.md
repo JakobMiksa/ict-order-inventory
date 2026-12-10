@@ -20,4 +20,4 @@ Et bestillingssystem til ICT. Medlemmer bestiller varer på en hjemmeside, og ad
 
 ## Arbejdsgang
 
-Backloggen ligger som issues, og vi bruger en branch pr. user story, fx `feature/1-se-varer`. Vi merger til main med pull requests.
+Backloggen ligger som issues, og vi bruger en branch pr. user story, fx `feature/1-se-varer`. Branchen laves fra `dev`, og pull requesten går mod `dev`. Ved sprint review merger vi `dev` til `main`.
