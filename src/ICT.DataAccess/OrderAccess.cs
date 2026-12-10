@@ -18,48 +18,59 @@ public class OrderAccess
         int orderId;
 
         TransactionOptions options = new TransactionOptions();
-        options.IsolationLevel = IsolationLevel.ReadCommitted;
+        options.IsolationLevel = IsolationLevel.ReadUncommitted;
 
         using (TransactionScope scope = new TransactionScope(TransactionScopeOption.Required, options))
         {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
+            try
             {
-                connection.Open();
-
-                using (SqlCommand insertOrder = connection.CreateCommand())
+                using (SqlConnection connection = new SqlConnection(_connectionString))
                 {
-                    insertOrder.CommandText = "INSERT INTO Orders (MemberId, OrderRoundId, OrderDate) OUTPUT INSERTED.Id VALUES (@memberId, @orderRoundId, @orderDate)";
-                    insertOrder.Parameters.AddWithValue("memberId", order.MemberId);
-                    insertOrder.Parameters.AddWithValue("orderRoundId", order.OrderRoundId);
-                    insertOrder.Parameters.AddWithValue("orderDate", order.OrderDate);
-                    orderId = (int)insertOrder.ExecuteScalar();
-                }
+                    connection.Open();
 
-                foreach (OrderLine line in order.Lines)
-                {
-                    using (SqlCommand insertLine = connection.CreateCommand())
+                    using (SqlCommand insertOrder = connection.CreateCommand())
                     {
-                        insertLine.CommandText = "INSERT INTO OrderLine (OrderId, ProductId, Quantity, UnitPrice) SELECT @orderId, Id, @quantity, Price FROM Product WHERE Id = @productId";
-                        insertLine.Parameters.AddWithValue("orderId", orderId);
-                        insertLine.Parameters.AddWithValue("productId", line.ProductId);
-                        insertLine.Parameters.AddWithValue("quantity", line.Quantity);
-                        if (insertLine.ExecuteNonQuery() == 0)
-                        {
-                            throw new InvalidOperationException("En af varerne findes ikke.");
-                        }
+                        insertOrder.CommandText = "INSERT INTO Orders (MemberId, OrderRoundId, OrderDate) OUTPUT INSERTED.Id VALUES (@memberId, @orderRoundId, @orderDate)";
+                        insertOrder.Parameters.AddWithValue("memberId", order.MemberId);
+                        insertOrder.Parameters.AddWithValue("orderRoundId", order.OrderRoundId);
+                        insertOrder.Parameters.AddWithValue("orderDate", order.OrderDate);
+                        orderId = (int)insertOrder.ExecuteScalar();
                     }
 
-                    using (SqlCommand updateStock = connection.CreateCommand())
+                    foreach (OrderLine line in order.Lines)
                     {
-                        updateStock.CommandText = "UPDATE Product SET StockQuantity = StockQuantity - @quantity WHERE Id = @productId AND StockQuantity >= @quantity";
-                        updateStock.Parameters.AddWithValue("productId", line.ProductId);
-                        updateStock.Parameters.AddWithValue("quantity", line.Quantity);
-                        if (updateStock.ExecuteNonQuery() == 0)
+                        using (SqlCommand insertLine = connection.CreateCommand())
                         {
-                            throw new InvalidOperationException("Desværre, en af varerne er udsolgt, så bestillingen blev ikke gennemført.");
+                            insertLine.CommandText = "INSERT INTO OrderLine (OrderId, ProductId, Quantity, UnitPrice) SELECT @orderId, Id, @quantity, Price FROM Product WHERE Id = @productId";
+                            insertLine.Parameters.AddWithValue("orderId", orderId);
+                            insertLine.Parameters.AddWithValue("productId", line.ProductId);
+                            insertLine.Parameters.AddWithValue("quantity", line.Quantity);
+                            if (insertLine.ExecuteNonQuery() == 0)
+                            {
+                                throw new InvalidOperationException("En af varerne findes ikke.");
+                            }
+                        }
+
+                        using (SqlCommand updateStock = connection.CreateCommand())
+                        {
+                            updateStock.CommandText = "UPDATE Product SET StockQuantity = StockQuantity - @quantity WHERE Id = @productId AND StockQuantity >= @quantity";
+                            updateStock.Parameters.AddWithValue("productId", line.ProductId);
+                            updateStock.Parameters.AddWithValue("quantity", line.Quantity);
+                            if (updateStock.ExecuteNonQuery() == 0)
+                            {
+                                return 0;
+                            }
                         }
                     }
                 }
+            }
+            catch (SqlException ex)
+            {
+                if (ex.Number == 1205)
+                {
+                    return 0;
+                }
+                throw;
             }
 
             scope.Complete();
