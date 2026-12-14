@@ -5,7 +5,7 @@ CREATE TABLE dbo.Product (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     Name NVARCHAR(100) NOT NULL,
     Price DECIMAL(10,2) NOT NULL,
-    StockQuantity INT NOT NULL
+    StockQuantity INT NOT NULL CONSTRAINT CK_Product_StockQuantity CHECK (StockQuantity >= 0)
 );
 GO
 
@@ -30,7 +30,8 @@ CREATE TABLE dbo.Orders (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     MemberId INT NOT NULL FOREIGN KEY REFERENCES dbo.Member(Id),
     OrderRoundId INT NOT NULL FOREIGN KEY REFERENCES dbo.OrderRound(Id),
-    OrderDate DATETIME2 NOT NULL
+    OrderDate DATETIME2 NOT NULL,
+    Status NVARCHAR(20) NOT NULL CONSTRAINT CK_Orders_Status CHECK (Status IN ('Bestilt', 'Fortrudt'))
 );
 GO
 

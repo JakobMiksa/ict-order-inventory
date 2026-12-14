@@ -1,11 +1,11 @@
-using System.Net.Http.Json;
+using ICT.Desktop.ServiceAccess;
 using ICT.Model;
 
 namespace ICT.Desktop;
 
 public partial class StockForm : Form
 {
-    private readonly HttpClient _client = new HttpClient { BaseAddress = new Uri("http://localhost:5003/") };
+    private readonly ProductService _productService = new ProductService();
 
     public StockForm()
     {
@@ -21,15 +21,15 @@ public partial class StockForm : Form
     {
         try
         {
-            List<Product> products = (await _client.GetFromJsonAsync<List<Product>>("api/products"))!;
+            List<Product> products = await _productService.GetAll();
             productsGrid.DataSource = products;
             productsGrid.Columns["Name"]!.HeaderText = "Vare";
             productsGrid.Columns["Price"]!.HeaderText = "Pris";
             productsGrid.Columns["StockQuantity"]!.HeaderText = "På lager";
         }
-        catch (HttpRequestException)
+        catch (InvalidOperationException ex)
         {
-            messageLabel.Text = "Kan ikke få forbindelse til serveren.";
+            messageLabel.Text = ex.Message;
         }
     }
 
@@ -46,20 +46,13 @@ public partial class StockForm : Form
 
         try
         {
-            HttpResponseMessage response = await _client.PostAsJsonAsync($"api/products/{product.Id}/stock", amount);
-            if (response.IsSuccessStatusCode)
-            {
-                messageLabel.Text = $"{amount} stk. {product.Name} er lagt på lager.";
-                await LoadProducts();
-            }
-            else
-            {
-                messageLabel.Text = await response.Content.ReadAsStringAsync();
-            }
+            await _productService.AddStock(product.Id, amount);
+            messageLabel.Text = $"{amount} stk. {product.Name} er lagt på lager.";
+            await LoadProducts();
         }
-        catch (HttpRequestException)
+        catch (InvalidOperationException ex)
         {
-            messageLabel.Text = "Kan ikke få forbindelse til serveren.";
+            messageLabel.Text = ex.Message;
         }
     }
 
@@ -81,20 +74,13 @@ public partial class StockForm : Form
 
         try
         {
-            HttpResponseMessage response = await _client.PostAsJsonAsync("api/products", product);
-            if (response.IsSuccessStatusCode)
-            {
-                messageLabel.Text = $"{product.Name} er oprettet.";
-                await LoadProducts();
-            }
-            else
-            {
-                messageLabel.Text = await response.Content.ReadAsStringAsync();
-            }
+            await _productService.Create(product);
+            messageLabel.Text = $"{product.Name} er oprettet.";
+            await LoadProducts();
         }
-        catch (HttpRequestException)
+        catch (InvalidOperationException ex)
         {
-            messageLabel.Text = "Kan ikke få forbindelse til serveren.";
+            messageLabel.Text = ex.Message;
         }
     }
 
@@ -114,20 +100,19 @@ public partial class StockForm : Form
 
         try
         {
-            HttpResponseMessage response = await _client.PutAsJsonAsync($"api/products/{product.Id}", product);
-            if (response.IsSuccessStatusCode)
-            {
-                messageLabel.Text = $"{product.Name} er gemt.";
-                await LoadProducts();
-            }
-            else
-            {
-                messageLabel.Text = await response.Content.ReadAsStringAsync();
-            }
+            await _productService.Update(product);
+            messageLabel.Text = $"{product.Name} er gemt.";
+            await LoadProducts();
         }
-        catch (HttpRequestException)
+        catch (InvalidOperationException ex)
         {
-            messageLabel.Text = "Kan ikke få forbindelse til serveren.";
+            messageLabel.Text = ex.Message;
         }
+    }
+
+    private void roundsButton_Click(object sender, EventArgs e)
+    {
+        RoundForm roundForm = new RoundForm();
+        roundForm.ShowDialog();
     }
 }

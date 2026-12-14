@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Security.Claims;
 using ICT.Model;
 using ICT.Web.Models;
+using ICT.Web.ServiceAccess;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,11 +11,13 @@ namespace ICT.Web.Controllers;
 [Authorize]
 public class HomeController : Controller
 {
-    private readonly string _apiUrl;
+    private readonly ProductService _productService;
+    private readonly OrderService _orderService;
 
     public HomeController(IConfiguration configuration)
     {
-        _apiUrl = configuration["ApiUrl"]!;
+        _productService = new ProductService(configuration);
+        _orderService = new OrderService(configuration);
     }
 
     public async Task<IActionResult> Index()
@@ -24,21 +27,11 @@ public class HomeController : Controller
 
         try
         {
-            HttpClient client = new HttpClient();
-            HttpResponseMessage response = await client.GetAsync(_apiUrl + "api/products");
-
-            if (response.IsSuccessStatusCode)
-            {
-                products = (await response.Content.ReadFromJsonAsync<List<Product>>())!;
-            }
-            else
-            {
-                ViewBag.Error = "Kunne ikke hente varerne.";
-            }
+            products = await _productService.GetAll();
         }
-        catch (HttpRequestException)
+        catch (InvalidOperationException ex)
         {
-            ViewBag.Error = "Kunne ikke få forbindelse til serveren.";
+            ViewBag.Error = ex.Message;
         }
 
         return View(products);
@@ -60,20 +53,12 @@ public class HomeController : Controller
 
         try
         {
-            HttpClient client = new HttpClient();
-            HttpResponseMessage response = await client.PostAsJsonAsync(_apiUrl + "api/orders", order);
-
-            if (response.IsSuccessStatusCode)
-            {
-                Order createdOrder = (await response.Content.ReadFromJsonAsync<Order>())!;
-                return View("Receipt", createdOrder);
-            }
-
-            TempData["Error"] = await response.Content.ReadAsStringAsync();
+            Order createdOrder = await _orderService.PlaceOrder(order);
+            return View("Receipt", createdOrder);
         }
-        catch (HttpRequestException)
+        catch (InvalidOperationException ex)
         {
-            TempData["Error"] = "Kunne ikke få forbindelse til serveren.";
+            TempData["Error"] = ex.Message;
         }
 
         return RedirectToAction("Index");
@@ -83,27 +68,38 @@ public class HomeController : Controller
     {
         List<Order> orders = new List<Order>();
         int memberId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        ViewBag.Message = TempData["Message"];
+        ViewBag.Error = TempData["Error"];
 
         try
         {
-            HttpClient client = new HttpClient();
-            HttpResponseMessage response = await client.GetAsync(_apiUrl + "api/orders?memberId=" + memberId);
-
-            if (response.IsSuccessStatusCode)
-            {
-                orders = (await response.Content.ReadFromJsonAsync<List<Order>>())!;
-            }
-            else
-            {
-                ViewBag.Error = "Kunne ikke hente dine bestillinger.";
-            }
+            orders = await _orderService.GetByMember(memberId);
         }
-        catch (HttpRequestException)
+        catch (InvalidOperationException ex)
         {
-            ViewBag.Error = "Kunne ikke få forbindelse til serveren.";
+            ViewBag.Error = ex.Message;
         }
 
         return View(orders);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int orderId)
+    {
+        int memberId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        try
+        {
+            await _orderService.Cancel(orderId, memberId);
+            TempData["Message"] = "Ordre " + orderId + " er fortrudt, og varerne er lagt tilbage.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction("MyOrders");
     }
 
     [AllowAnonymous]

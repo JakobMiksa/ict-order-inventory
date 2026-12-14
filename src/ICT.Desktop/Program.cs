@@ -2,6 +2,8 @@ namespace ICT.Desktop;
 
 static class Program
 {
+    public const string ApiUrl = "http://localhost:5003/";
+
     [STAThread]
     static void Main()
     {

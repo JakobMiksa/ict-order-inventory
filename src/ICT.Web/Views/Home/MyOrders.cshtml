@@ -5,6 +5,11 @@
 
 <h1>Mine bestillinger</h1>
 
+@if (ViewBag.Message != null)
+{
+    <p class="text-success">@ViewBag.Message</p>
+}
+
 @if (ViewBag.Error != null)
 {
     <p class="text-danger">@ViewBag.Error</p>
@@ -17,7 +22,7 @@
 
 @foreach (var order in Model)
 {
-    <h4 class="mt-4">Ordre @order.Id</h4>
+    <h4 class="mt-4">Ordre @order.Id (@order.Status)</h4>
     <p>Bestilt den @order.OrderDate.ToString("dd-MM-yyyy") kl. @order.OrderDate.ToString("HH:mm")</p>
     <table class="table">
         <thead>
@@ -41,4 +46,11 @@
         </tbody>
     </table>
     <p><strong>Pris i alt: @order.Total.ToString("0.00") kr.</strong></p>
+    @if (order.Status == "Bestilt")
+    {
+        <form asp-action="Cancel" method="post">
+            <input type="hidden" name="orderId" value="@order.Id" />
+            <button type="submit" class="btn btn-outline-danger">Fortryd bestilling</button>
+        </form>
+    }
 }

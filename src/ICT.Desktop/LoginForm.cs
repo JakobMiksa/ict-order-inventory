@@ -1,11 +1,11 @@
-using System.Net.Http.Json;
+using ICT.Desktop.ServiceAccess;
 using ICT.Model;
 
 namespace ICT.Desktop;
 
 public partial class LoginForm : Form
 {
-    private readonly HttpClient _client = new HttpClient { BaseAddress = new Uri("http://localhost:5003/") };
+    private readonly MemberService _memberService = new MemberService();
 
     public LoginForm()
     {
@@ -20,14 +20,13 @@ public partial class LoginForm : Form
 
         try
         {
-            HttpResponseMessage response = await _client.PostAsJsonAsync("api/members/login", login);
-            if (!response.IsSuccessStatusCode)
+            Member? member = await _memberService.Login(login);
+            if (member == null)
             {
-                messageLabel.Text = await response.Content.ReadAsStringAsync();
+                messageLabel.Text = "Forkert e-mail eller adgangskode.";
                 return;
             }
 
-            Member member = (await response.Content.ReadFromJsonAsync<Member>())!;
             if (!member.IsAdmin)
             {
                 messageLabel.Text = "Kun administratoren kan bruge PC-programmet.";
@@ -37,9 +36,9 @@ public partial class LoginForm : Form
             DialogResult = DialogResult.OK;
             Close();
         }
-        catch (HttpRequestException)
+        catch (InvalidOperationException ex)
         {
-            messageLabel.Text = "Kan ikke få forbindelse til serveren.";
+            messageLabel.Text = ex.Message;
         }
     }
 }
